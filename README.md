@@ -1,4 +1,4 @@
-# Sales & Financial Performance Analysis (AdventureWorks)
+# Sales \& Financial Performance Analysis (AdventureWorks)
 
 End-to-end data analytics project using **Python, SQL, Excel and Power BI**.
 The goal is to act as a data analyst for a company running an ERP system and answer
@@ -16,14 +16,14 @@ management questions about revenue, profitability, customers and sales performan
 
 ## Tools and Workflow
 
-| Stage | Tool | Output |
-|---|---|---|
-| 1. Planning | GitHub / Markdown | Questions, repo structure |
-| 2. Cleaning and EDA | Python (pandas, matplotlib, seaborn) | Clean dataset, exploratory charts |
-| 3. Deep analysis | SQL (JOINs, CTEs, Window Functions) | Query scripts answering each question |
-| 4. Executive summary | Excel | Pivot tables, charts, scenario analysis |
-| 5. Dashboard | Power BI (Star Schema, DAX) | Interactive multi-page dashboard |
-| 6. Documentation | README, LinkedIn | Findings and recommendations |
+|Stage|Tool|Output|
+|-|-|-|
+|1. Planning|GitHub / Markdown|Questions, repo structure|
+|2. Cleaning and EDA|Python (pandas, matplotlib, seaborn)|Clean dataset, exploratory charts|
+|3. Deep analysis|SQL (JOINs, CTEs, Window Functions)|Query scripts answering each question|
+|4. Executive summary|Excel|Pivot tables, charts, scenario analysis|
+|5. Dashboard|Power BI (Star Schema, DAX)|Interactive multi-page dashboard|
+|6. Documentation|README, LinkedIn|Findings and recommendations|
 
 ## Repository Structure
 
@@ -44,18 +44,18 @@ Note: add `data/` to `.gitignore` so large files are not pushed to GitHub.
 
 ## Progress
 
-- [x] Stage 1: Planning and setup
-- [x] Stage 2: Python cleaning and EDA
-- [x] Stage 3: SQL analysis
-- [x] Stage 4: Excel summary
-- [x] Stage 5: Power BI dashboard
-- [ ] Stage 6: Documentation and publishing
+* \[x] Stage 1: Planning and setup
+* \[x] Stage 2: Python cleaning and EDA
+* \[x] Stage 3: SQL analysis
+* \[x] Stage 4: Excel summary
+* \[x] Stage 5: Power BI dashboard
+* \[x] Stage 6: Documentation and publishing
 
 ## Data Notes
 
-- 56,046 order lines (Jan 2020 to Jun 2022) across 10 CSV files; 2022 covers only 6 months, so year comparisons use Jan-Jun (H1) of each year.
-- The customer file contained 6 junk rows (export metadata and corrupted keys) that broke joins until removed; 18,148 valid customers remain.
-- Revenue and profit are estimates: order quantity x current list price / cost. No discounts or historical price changes are available.
+* 56,046 order lines (Jan 2020 to Jun 2022) across 10 CSV files; 2022 covers only 6 months, so year comparisons use Jan-Jun (H1) of each year.
+* The customer file contained 6 junk rows (export metadata and corrupted keys) that broke joins until removed; 18,148 valid customers remain.
+* Revenue and profit are estimates: order quantity x current list price / cost. No discounts or historical price changes are available.
 
 ## Key Findings (Python EDA)
 
@@ -78,67 +78,69 @@ Results were cross-checked against the Python figures (same totals, same top pro
 3. **Customer concentration (`03`)**: top 10% of customers = 40.4% of revenue, top 20% = 65.3%, top 30% = 81.5%; the bottom 50% contribute about 3%. The 80/20 pattern is reached at roughly 30% of customers.
 4. **Return rate (`04`)**: Accessories 2.0%, Bikes 3.1%, Clothing 2.2% (returned units / sold units).
 5. **Repeat purchase (`05`, `06`)**:
-   - Customers who bought again, by year of first purchase (full period): 2020 = 93.2%, 2021 = 37.0%, 2022 = 6.9%. These are not comparable because earlier cohorts had more time to return.
-   - Fair comparison, repeat within 180 days of the first purchase: 2021 cohort = 15.9% (1,259 of 7,929 customers). 2020 cohort = 0.0%.
-   - **Data caveat:** in 2020 every order line belongs to a different customer (2,630 lines, 2,630 customers) and none returned within 180 days, yet 93% bought again later. This is unusual for real retail data and may indicate generated sample data; retention conclusions are therefore based on the 2021 cohort only.
 
-## Excel Summary (`excel/sales_data.xlsx`)
+   * Customers who bought again, by year of first purchase (full period): 2020 = 93.2%, 2021 = 37.0%, 2022 = 6.9%. These are not comparable because earlier cohorts had more time to return.
+   * Fair comparison, repeat within 180 days of the first purchase: 2021 cohort = 15.9% (1,259 of 7,929 customers). 2020 cohort = 0.0%.
+   * **Data caveat:** in 2020 every order line belongs to a different customer (2,630 lines, 2,630 customers) and none returned within 180 days, yet 93% bought again later. This is unusual for real retail data and may indicate generated sample data; retention conclusions are therefore based on the 2021 cohort only.
 
-The workbook holds the cleaned data as a table (`SalesData`) plus pivot tables and charts: revenue by category and year, top 10 products by profit, and revenue / profit / margin by country. The `Executive_Summary` sheet shows the KPIs (formulas on the table) and a what-if scenario with three inputs (price, volume, cost).
+## Excel Summary (`excel/sales\_data.xlsx`)
+
+The workbook holds the cleaned data as a table (`SalesData`) plus pivot tables and charts: revenue by category and year, top 10 products by profit, and revenue / profit / margin by country. The `Executive\_Summary` sheet shows the KPIs (formulas on the table) and a what-if scenario with three inputs (price, volume, cost).
 
 **Scenario (price +5%, volume -2%, cost 0%):** revenue 25.64M, profit 11.47M (+1.01M), margin 44.74% (+2.76 percentage points). These are hypothetical assumptions, not a forecast.
 
-## Power BI Dashboard (`powerbi/adventureworks_dashboard.pbix`)
+## Power BI Dashboard (`powerbi/adventureworks\_dashboard.pbix`)
 
 **Model:** star schema with `Sales` as the fact table (the three yearly sales files appended in Power Query) and `Product`, `Subcategories`, `Categories`, `customers`, `Territory`, `Calendar` and `Returns` as dimensions (8 many-to-one relationships, single direction).
 
 **DAX measures**
 
 ```
-Revenue = SUMX(Sales, Sales[OrderQuantity] * RELATED(Product[ProductPrice]))
-Cost    = SUMX(Sales, Sales[OrderQuantity] * RELATED(Product[ProductCost]))
-Profit  = [Revenue] - [Cost]
-Margin % = DIVIDE([Profit], [Revenue])
+Revenue = SUMX(Sales, Sales\[OrderQuantity] \* RELATED(Product\[ProductPrice]))
+Cost    = SUMX(Sales, Sales\[OrderQuantity] \* RELATED(Product\[ProductCost]))
+Profit  = \[Revenue] - \[Cost]
+Margin % = DIVIDE(\[Profit], \[Revenue])
 
-Revenue H1 = CALCULATE([Revenue], FILTER(Calendar, Calendar[MonthNum] <= 6))
+Revenue H1 = CALCULATE(\[Revenue], FILTER(Calendar, Calendar\[MonthNum] <= 6))
 Revenue H1 PY =
-    VAR y = MAX(Calendar[Year])
-    RETURN CALCULATE([Revenue H1], ALL(Calendar), Calendar[Year] = y - 1)
-H1 YoY % = DIVIDE([Revenue H1] - [Revenue H1 PY], [Revenue H1 PY])
+    VAR y = MAX(Calendar\[Year])
+    RETURN CALCULATE(\[Revenue H1], ALL(Calendar), Calendar\[Year] = y - 1)
+H1 YoY % = DIVIDE(\[Revenue H1] - \[Revenue H1 PY], \[Revenue H1 PY])
 ```
 
 Calendar columns: `Year`, `MonthNum` and `Month Start`. Because 2022 only covers Jan-Jun, growth is measured H1 versus H1.
 
 **Overview** (KPI cards, monthly revenue, revenue by category, year and country slicers)
 
-![Overview](images/dashboard_overview.png)
+!\[Overview](images/dashboard\_overview.png)
 
 **Products** (top 10 products by profit, margin by category)
 
-![Products](images/dashboard_products.png)
+!\[Products](images/dashboard\_products.png)
 
 **Regions** (revenue, profit and margin by country)
 
-![Regions](images/dashboard_regions.png)
+!\[Regions](images/dashboard\_regions.png)
 
 **Growth** (H1 revenue versus the previous year)
 
-![Growth](images/dashboard_growth.png)
+!\[Growth](images/dashboard\_growth.png)
 
 **Dashboard findings**
 
-- Totals match Python, SQL and Excel: revenue 24,914,587, profit 10,457,715, margin 41.97%, 56,046 order lines.
-- Revenue H1: 3.74M (2020), 2.95M (2021), 9.19M (2022). H1 YoY: -21.1% in 2021 and +211.1% in 2022. The 2022 jump mixes real growth with catalog expansion, because Accessories and Clothing did not exist in H1 2021 (bikes alone grew about 187%).
-- United States (7.94M) and Australia (7.42M) lead; margins are within 41.5% to 42.8% in every country.
-- Accessories have the highest margin (63%), Clothing 44%, Bikes 41%.
+* Totals match Python, SQL and Excel: revenue 24,914,587, profit 10,457,715, margin 41.97%, 56,046 order lines.
+* Revenue H1: 3.74M (2020), 2.95M (2021), 9.19M (2022). H1 YoY: -21.1% in 2021 and +211.1% in 2022. The 2022 jump mixes real growth with catalog expansion, because Accessories and Clothing did not exist in H1 2021 (bikes alone grew about 187%).
+* United States (7.94M) and Australia (7.42M) lead; margins are within 41.5% to 42.8% in every country.
+* Accessories have the highest margin (63%), Clothing 44%, Bikes 41%.
 
-![Monthly revenue and profit (Python)](images/monthly_revenue_profit.png)
+!\[Monthly revenue and profit (Python)](images/monthly\_revenue\_profit.png)
 
 ## Recommendations (to validate in later stages)
 
-- Growth depends on adding products. Track same-product (like-for-like) growth separately before projecting future revenue.
-- Reduce dependence on the Mountain-200 family: monitor supply and demand risk for these products.
-- About 16% of newly acquired customers (2021 cohort) buy again within 180 days: test follow-up offers and accessory bundles with bikes (accessories carry a 63% margin) to raise this.
-- Investigate bike returns first (largest financial impact), then Shorts (highest rate).
+* Growth depends on adding products. Track same-product (like-for-like) growth separately before projecting future revenue.
+* Reduce dependence on the Mountain-200 family: monitor supply and demand risk for these products.
+* About 16% of newly acquired customers (2021 cohort) buy again within 180 days: test follow-up offers and accessory bundles with bikes (accessories carry a 63% margin) to raise this.
+* Investigate bike returns first (largest financial impact), then Shorts (highest rate).
 
-_These are hypotheses based on sample data (estimated revenue and cost, a single price per product); validate them with real transaction data before acting._
+*These are hypotheses based on sample data (estimated revenue and cost, a single price per product); validate them with real transaction data before acting.*
+
