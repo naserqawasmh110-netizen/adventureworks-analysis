@@ -8,10 +8,10 @@ management questions about revenue, profitability, customers and sales performan
 
 1. What are total revenue, profit and margin, and how did they trend monthly and yearly?
 2. Which products and categories are the most profitable? Which sell a lot but have weak margins?
-3. Which regions and salespeople perform best?
+3. Which regions perform best?
 4. Who are the top 10% of customers and what share of revenue do they represent (80/20 rule)?
 5. What is the repeat purchase rate and how many customers did not return (retention)?
-6. How do actual sales compare to a target (budget vs actual)?
+6. How would a change in price, volume or cost affect profit (what-if scenario)?
 7. What recommendations would increase profitability?
 
 ## Tools and Workflow
@@ -46,9 +46,9 @@ Note: add `data/` to `.gitignore` so large files are not pushed to GitHub.
 
 - [x] Stage 1: Planning and setup
 - [x] Stage 2: Python cleaning and EDA
-- [ ] Stage 3: SQL analysis
-- [ ] Stage 4: Excel summary
-- [ ] Stage 5: Power BI dashboard
+- [x] Stage 3: SQL analysis
+- [x] Stage 4: Excel summary
+- [x] Stage 5: Power BI dashboard
 - [ ] Stage 6: Documentation and publishing
 
 ## Data Notes
@@ -82,6 +82,58 @@ Results were cross-checked against the Python figures (same totals, same top pro
    - Fair comparison, repeat within 180 days of the first purchase: 2021 cohort = 15.9% (1,259 of 7,929 customers). 2020 cohort = 0.0%.
    - **Data caveat:** in 2020 every order line belongs to a different customer (2,630 lines, 2,630 customers) and none returned within 180 days, yet 93% bought again later. This is unusual for real retail data and may indicate generated sample data; retention conclusions are therefore based on the 2021 cohort only.
 
+## Excel Summary (`excel/sales_data.xlsx`)
+
+The workbook holds the cleaned data as a table (`SalesData`) plus pivot tables and charts: revenue by category and year, top 10 products by profit, and revenue / profit / margin by country. The `Executive_Summary` sheet shows the KPIs (formulas on the table) and a what-if scenario with three inputs (price, volume, cost).
+
+**Scenario (price +5%, volume -2%, cost 0%):** revenue 25.64M, profit 11.47M (+1.01M), margin 44.74% (+2.76 percentage points). These are hypothetical assumptions, not a forecast.
+
+## Power BI Dashboard (`powerbi/adventureworks_dashboard.pbix`)
+
+**Model:** star schema with `Sales` as the fact table (the three yearly sales files appended in Power Query) and `Product`, `Subcategories`, `Categories`, `customers`, `Territory`, `Calendar` and `Returns` as dimensions (8 many-to-one relationships, single direction).
+
+**DAX measures**
+
+```
+Revenue = SUMX(Sales, Sales[OrderQuantity] * RELATED(Product[ProductPrice]))
+Cost    = SUMX(Sales, Sales[OrderQuantity] * RELATED(Product[ProductCost]))
+Profit  = [Revenue] - [Cost]
+Margin % = DIVIDE([Profit], [Revenue])
+
+Revenue H1 = CALCULATE([Revenue], FILTER(Calendar, Calendar[MonthNum] <= 6))
+Revenue H1 PY =
+    VAR y = MAX(Calendar[Year])
+    RETURN CALCULATE([Revenue H1], ALL(Calendar), Calendar[Year] = y - 1)
+H1 YoY % = DIVIDE([Revenue H1] - [Revenue H1 PY], [Revenue H1 PY])
+```
+
+Calendar columns: `Year`, `MonthNum` and `Month Start`. Because 2022 only covers Jan-Jun, growth is measured H1 versus H1.
+
+**Overview** (KPI cards, monthly revenue, revenue by category, year and country slicers)
+
+![Overview](images/dashboard_overview.png)
+
+**Products** (top 10 products by profit, margin by category)
+
+![Products](images/dashboard_products.png)
+
+**Regions** (revenue, profit and margin by country)
+
+![Regions](images/dashboard_regions.png)
+
+**Growth** (H1 revenue versus the previous year)
+
+![Growth](images/dashboard_growth.png)
+
+**Dashboard findings**
+
+- Totals match Python, SQL and Excel: revenue 24,914,587, profit 10,457,715, margin 41.97%, 56,046 order lines.
+- Revenue H1: 3.74M (2020), 2.95M (2021), 9.19M (2022). H1 YoY: -21.1% in 2021 and +211.1% in 2022. The 2022 jump mixes real growth with catalog expansion, because Accessories and Clothing did not exist in H1 2021 (bikes alone grew about 187%).
+- United States (7.94M) and Australia (7.42M) lead; margins are within 41.5% to 42.8% in every country.
+- Accessories have the highest margin (63%), Clothing 44%, Bikes 41%.
+
+![Monthly revenue and profit (Python)](images/monthly_revenue_profit.png)
+
 ## Recommendations (to validate in later stages)
 
 - Growth depends on adding products. Track same-product (like-for-like) growth separately before projecting future revenue.
@@ -89,4 +141,4 @@ Results were cross-checked against the Python figures (same totals, same top pro
 - About 16% of newly acquired customers (2021 cohort) buy again within 180 days: test follow-up offers and accessory bundles with bikes (accessories carry a 63% margin) to raise this.
 - Investigate bike returns first (largest financial impact), then Shorts (highest rate).
 
-_These are hypotheses based on the sample data; SQL, Excel and Power BI stages will test them further._
+_These are hypotheses based on sample data (estimated revenue and cost, a single price per product); validate them with real transaction data before acting._
